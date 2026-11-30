@@ -1,10 +1,13 @@
 """Build the static branch menus from the verified Lento inventory."""
 import json
+from hashlib import sha256
 import re
 from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+CSS_VERSION = sha256((ROOT / 'site.css').read_bytes()).hexdigest()[:10]
+JS_VERSION = sha256((ROOT / 'app.js').read_bytes()).hexdigest()[:10]
 CATALOG = json.loads((ROOT / 'catalog.json').read_text())
 BRANCHES = {'dubai': ('Dubai', 'Umm Al Sheif', 'Al Wasl Road'),
             'abu-dhabi': ('Abu Dhabi', 'Al Danah', 'Hazza Bin Zayed The First Street')}
@@ -25,11 +28,11 @@ def page(filename, title, body, branch='dubai'):
         nav.append(f'<a href="{href}"{active}{cls}>{label}</a>')
     data = [dict(item, category=category) for category, items in CATALOG[branch].items() for item in items]
     payload = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<',r'\u003c')
-    html = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f8f2df"><title>{escape(title)} · Lento</title><link rel="stylesheet" href="site.css"></head>
+    html = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f8f2df"><title>{escape(title)} · Lento</title><link rel="stylesheet" href="site.css?v={CSS_VERSION}"></head>
 <body data-branch="{branch}"><a class="skip" href="#main">Skip to content</a>
 <header><a class="logo" href="./" aria-label="Lento home">lento<i>.</i></a><nav aria-label="Main">{''.join(nav)}</nav></header>
 <main id="main" class="wrap">{body}</main><footer><a class="logo" href="./" aria-label="Lento home">lento<i>.</i></a><span>Unofficial concept by <a href="https://alphaa.agency">Alpha Agency</a></span></footer>
-<div id="feedback" class="feedback" role="status"></div><script type="application/json" id="catalog">{payload}</script><script defer src="app.js"></script></body></html>'''
+<div id="feedback" class="feedback" role="status"></div><script type="application/json" id="catalog">{payload}</script><script defer src="app.js?v={JS_VERSION}"></script></body></html>'''
     (ROOT / filename).write_text(html)
 
 def branch_switch(branch, index=0):

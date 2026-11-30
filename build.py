@@ -28,7 +28,7 @@ def page(filename, title, body, branch='dubai'):
         nav.append(f'<a href="{href}"{active}{cls}>{label}</a>')
     data = [dict(item, category=category) for category, items in CATALOG[branch].items() for item in items]
     payload = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<',r'\u003c')
-    html = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f8f2df"><title>{escape(title)} · Lento</title><link rel="stylesheet" href="site.css?v={CSS_VERSION}"></head>
+    html = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f8f2df"><title>{escape(title)} · Lento</title><link rel="stylesheet" href="site.css?v={CSS_VERSION}"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="./home-icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Lento"></head>
 <body data-branch="{branch}"><a class="skip" href="#main">Skip to content</a>
 <header><a class="logo" href="./" aria-label="Lento home">lento<i>.</i></a><nav aria-label="Main">{''.join(nav)}</nav></header>
 <main id="main" class="wrap">{body}</main><footer><a class="logo" href="./" aria-label="Lento home">lento<i>.</i></a><span>Unofficial concept by <a href="https://alphaa.agency">Alpha Agency</a></span></footer>
